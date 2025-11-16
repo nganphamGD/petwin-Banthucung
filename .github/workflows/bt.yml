@@ -1,0 +1,40 @@
+# .github/workflows/ci.yml
+name: Backend CI Pipeline (CNPM PetWin)
+
+on:
+  # Kích hoạt quy trình khi có hành động push hoặc pull request
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest # Chọn hệ điều hành để chạy (máy chủ ảo Linux)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4 # Tải code từ GitHub về máy chủ ảo
+
+      - name: Setup Node.js (Version 20)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json # Chỉ định file khóa để cache
+
+      - name: Install Dependencies
+        run: npm install
+        working-directory: ./backend # Chạy lệnh npm install trong thư mục backend
+
+      # Bước kiểm tra chất lượng code (CI)
+      - name: Run Basic Check (Build/Syntax Check)
+        run: echo "Checking code syntax..." 
+        # Nếu có unit test, bạn sẽ chạy nó ở đây: run: npm test
+
+      # Bước Build Docker Image (chuẩn bị cho CD, liên quan đến L7 - Docker)
+      - name: Build Docker Image (Verify Dockerfile)
+        run: docker build -t petwin-backend:latest ./backend

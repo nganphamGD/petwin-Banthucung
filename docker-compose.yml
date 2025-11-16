@@ -1,0 +1,14 @@
+version: '3.8'
+services:
+  # Dịch vụ Backend
+  backend:
+    build: 
+      context: ./backend # Chỉ đến thư mục chứa Dockerfile của Backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000" # Mở cổng 5000 ra máy chủ
+    volumes:
+      - ./backend/db:/app/db # Ánh xạ thư mục DB ra ngoài để lưu trữ SQLite
+    environment:
+      NODE_ENV: production
+    restart: always
